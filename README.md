@@ -15,6 +15,30 @@ make explore   # Snapshots, Time Travel, Parquet-Dateien ansehen
 make reset     # Lake löschen und von vorn beginnen
 ```
 
+## dbt-Commands
+
+Alle Befehle im Projektordner ausführen, venv aktiv (`source .venv/bin/activate`) oder mit `.venv/bin/dbt`.
+`--profiles-dir .` ist nötig, weil `profiles.yml` im Projekt liegt (die `make`-Targets setzen es automatisch).
+
+```bash
+dbt debug --profiles-dir .                       # Verbindung/DuckLake-Attach prüfen
+dbt seed --profiles-dir .                        # CSVs aus seeds/ laden
+dbt run --profiles-dir .                         # alle Modelle bauen
+dbt test --profiles-dir .                        # Tests ausführen
+dbt build --profiles-dir .                       # seed + run + test in DAG-Reihenfolge
+dbt build --profiles-dir . --full-refresh        # Tabellen komplett neu aufbauen
+dbt run --profiles-dir . -s fct_orders           # einzelnes Modell
+dbt run --profiles-dir . -s +fct_orders          # Modell inkl. Vorgänger
+dbt run --profiles-dir . -s fct_orders+          # Modell inkl. Nachfolger
+dbt run --profiles-dir . -s staging              # Ordner/Schicht
+dbt test --profiles-dir . -s fct_orders          # Tests eines Modells
+dbt ls --profiles-dir .                          # Ressourcen auflisten
+dbt compile --profiles-dir . -s fct_orders       # SQL kompilieren (target/compiled)
+dbt show --profiles-dir . -s revenue_by_month    # Ergebnis-Vorschau im Terminal
+dbt clean --profiles-dir .                       # target/ und logs/ löschen
+dbt docs generate --profiles-dir . && dbt docs serve --profiles-dir .   # Doku + Lineage
+```
+
 ## Zum Ausprobieren
 
 - Jede dbt-Operation erzeugt einen DuckLake-Snapshot (`SELECT * FROM lake.snapshots()`).
