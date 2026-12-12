@@ -1,0 +1,19 @@
+name: ducklake_playground
+version: "1.0.0"
+config-version: 2
+profile: ducklake_playground
+
+seed-paths: ["seeds"]
+model-paths: ["models"]
+test-paths: ["tests"]
+
+models:
+  ducklake_playground:
+    staging:
+      +materialized: table
+    marts:
+      +materialized: table
+
+seeds:
+  ducklake_playground:
+    +schema: raw

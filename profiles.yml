@@ -1,0 +1,21 @@
+# Profil liegt bewusst im Projekt (dbt nutzt es, wenn --profiles-dir . gesetzt ist).
+ducklake_playground:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ":memory:"
+      database: lake
+      schema: main
+      threads: 1
+      extensions:
+        - ducklake
+      attach:
+        # Katalog: DuckDB-Datei (lake/metadata.ducklake), Daten als Parquet in lake/data/
+        - path: "ducklake:lake/metadata.ducklake"
+          alias: lake
+          options:
+            data_path: lake/data/
+            # Kleine Tabellen würden sonst im Katalog "inlined"; 0 erzwingt Parquet-Dateien
+            data_inlining_row_limit: 0
+      # Alle Modelle landen im DuckLake-Katalog "lake"
