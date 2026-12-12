@@ -8,3 +8,4 @@ lake/
 *.ducklake.wal
 *.duckdb
 __pycache__/
+.user.yml
