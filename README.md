@@ -39,6 +39,38 @@ dbt clean --profiles-dir .                       # target/ und logs/ löschen
 dbt docs generate --profiles-dir . && dbt docs serve --profiles-dir .   # Doku + Lineage
 ```
 
+## DuckDB-CLI: Lake öffnen und abfragen
+
+Im Projektordner starten (Pfade sind relativ zu diesem Ordner):
+
+```bash
+duckdb
+```
+
+Dann in der DuckDB-Shell:
+
+```sql
+INSTALL ducklake;   -- nur beim ersten Mal
+LOAD ducklake;
+ATTACH 'ducklake:lake/metadata.ducklake' AS lake (DATA_PATH 'lake/data/');
+USE lake;
+
+SHOW ALL TABLES;
+SELECT * FROM main.revenue_by_month;
+SELECT * FROM lake.snapshots();
+SELECT * FROM main.fct_orders AT (VERSION => 5);   -- Time Travel
+```
+
+Oder in einem Schritt, ohne interaktive Shell:
+
+```bash
+duckdb -c "INSTALL ducklake; LOAD ducklake; ATTACH 'ducklake:lake/metadata.ducklake' AS lake (DATA_PATH 'lake/data/'); SELECT * FROM lake.main.revenue_by_month;"
+```
+
+Nur lesend öffnen (verhindert versehentliche Änderungen): `ATTACH ... AS lake (DATA_PATH 'lake/data/', READ_ONLY);`
+
+Hinweis: dbt und die DuckDB-Shell nicht gleichzeitig schreibend auf den Lake loslassen; zwischen `dbt build` und Abfragen die Shell ggf. neu starten.
+
 ## Zum Ausprobieren
 
 - Jede dbt-Operation erzeugt einen DuckLake-Snapshot (`SELECT * FROM lake.snapshots()`).
