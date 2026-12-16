@@ -4,7 +4,7 @@ import urllib.parse
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "openmetadata"))
-from om_common import login, request  # noqa: E402,F401
+from om_common import HOST, login, request  # noqa: E402,F401
 
 SERVICE = "mysql_test"
 DATABASE = "shop_db"
